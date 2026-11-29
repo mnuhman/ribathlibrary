@@ -26,11 +26,12 @@ export function formatCurrency(amount: number, currency = '₹'): string {
 export function formatDate(s: string | null): string {
   if (!s) return '—';
   try {
-    return new Date(s + (s.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
+    const d = new Date(s + (s.length === 10 ? 'T00:00:00' : ''));
+    if (isNaN(d.getTime())) return s;
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
   } catch {
     return s;
   }
