@@ -37,7 +37,7 @@ export default function Reports() {
     downloadCSV('students.csv', rows);
   };
   const exportBooks = () => {
-    const rows = books.map((b) => ({ Name: b.name, Author: b.author, Category: b.category, Publisher: b.publisher, Rate: b.rate, Total: b.totalQty, Available: b.availableQty }));
+    const rows = books.map((b) => ({ 'Book No': b.bookNo, Name: b.name, Author: b.author, Category: b.category, Publisher: b.publisher, Rate: b.rate, Total: b.totalQty, Available: b.availableQty }));
     downloadCSV('books.csv', rows);
   };
   const exportTxns = () => {
@@ -101,8 +101,8 @@ export default function Reports() {
           </Table>
         )}
         {report === 'books' && (
-          <Table headers={['Name', 'Author', 'Category', 'Rate', 'Total', 'Available']}>
-            {books.map((b) => <tr key={b.id}><td className="px-4 py-3">{b.name}</td><td className="px-4 py-3">{b.author}</td><td className="px-4 py-3">{b.category}</td><td className="px-4 py-3">{formatCurrency(b.rate)}</td><td className="px-4 py-3">{b.totalQty}</td><td className="px-4 py-3">{b.availableQty}</td></tr>)}
+          <Table headers={['Book No', 'Name', 'Author', 'Category', 'Rate', 'Total', 'Available']}>
+            {books.map((b) => <tr key={b.id}><td className="px-4 py-3">{b.bookNo || '—'}</td><td className="px-4 py-3">{b.name}</td><td className="px-4 py-3">{b.author}</td><td className="px-4 py-3">{b.category}</td><td className="px-4 py-3">{formatCurrency(b.rate)}</td><td className="px-4 py-3">{b.totalQty}</td><td className="px-4 py-3">{b.availableQty}</td></tr>)}
           </Table>
         )}
         {report === 'txns' && (

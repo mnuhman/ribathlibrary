@@ -33,10 +33,10 @@ const defaultState = (): DemoState => {
     { id: uid('stu'), name: 'Rohan Mehta', batch: '2024', edId: 'ED003', createdAt: now, updatedAt: now },
   ];
   const books: Book[] = [
-    { id: uid('bk'), name: 'Clean Code', author: 'Robert C. Martin', category: 'Computer Science', publisher: 'Prentice Hall', rate: 450, totalQty: 5, availableQty: 4, createdAt: now, updatedAt: now },
-    { id: uid('bk'), name: 'The Pragmatic Programmer', author: 'Andrew Hunt', category: 'Computer Science', publisher: 'Addison-Wesley', rate: 520, totalQty: 3, availableQty: 3, createdAt: now, updatedAt: now },
-    { id: uid('bk'), name: 'A Brief History of Time', author: 'Stephen Hawking', category: 'Science', publisher: 'Bantam', rate: 399, totalQty: 4, availableQty: 4, createdAt: now, updatedAt: now },
-    { id: uid('bk'), name: 'Sapiens', author: 'Yuval Noah Harari', category: 'History', publisher: 'Harper', rate: 499, totalQty: 6, availableQty: 5, createdAt: now, updatedAt: now },
+    { id: uid('bk'), bookNo: 'BK001', name: 'Clean Code', author: 'Robert C. Martin', category: 'Computer Science', publisher: 'Prentice Hall', rate: 450, totalQty: 5, availableQty: 4, createdAt: now, updatedAt: now },
+    { id: uid('bk'), bookNo: 'BK002', name: 'The Pragmatic Programmer', author: 'Andrew Hunt', category: 'Computer Science', publisher: 'Addison-Wesley', rate: 520, totalQty: 3, availableQty: 3, createdAt: now, updatedAt: now },
+    { id: uid('bk'), bookNo: 'BK003', name: 'A Brief History of Time', author: 'Stephen Hawking', category: 'Science', publisher: 'Bantam', rate: 399, totalQty: 4, availableQty: 4, createdAt: now, updatedAt: now },
+    { id: uid('bk'), bookNo: 'BK004', name: 'Sapiens', author: 'Yuval Noah Harari', category: 'History', publisher: 'Harper', rate: 499, totalQty: 6, availableQty: 5, createdAt: now, updatedAt: now },
   ];
   return {
     users: [

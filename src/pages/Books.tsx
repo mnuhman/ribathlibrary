@@ -20,7 +20,7 @@ export default function Books() {
   const [page, setPage] = useState(1);
   const [modal, setModal] = useState<{ open: boolean; editing?: Book }>({ open: false });
   const [view, setView] = useState<Book | null>(null);
-  const [form, setForm] = useState({ name: '', author: '', category: '', publisher: '', rate: '', totalQty: '', availableQty: '' });
+  const [form, setForm] = useState({ bookNo: '', name: '', author: '', category: '', publisher: '', rate: '', totalQty: '', availableQty: '' });
   const fileRef = useRef<HTMLInputElement>(null);
   const toast = useToast();
 
@@ -44,11 +44,11 @@ export default function Books() {
   const paged = filtered.slice((page - 1) * PAGE, page * PAGE);
 
   const openAdd = () => {
-    setForm({ name: '', author: '', category: cats[0]?.name || '', publisher: '', rate: '', totalQty: '', availableQty: '' });
+    setForm({ bookNo: '', name: '', author: '', category: cats[0]?.name || '', publisher: '', rate: '', totalQty: '', availableQty: '' });
     setModal({ open: true });
   };
   const openEdit = (b: Book) => {
-    setForm({ name: b.name, author: b.author, category: b.category, publisher: b.publisher, rate: String(b.rate), totalQty: String(b.totalQty), availableQty: String(b.availableQty) });
+    setForm({ bookNo: b.bookNo || '', name: b.name, author: b.author, category: b.category, publisher: b.publisher, rate: String(b.rate), totalQty: String(b.totalQty), availableQty: String(b.availableQty) });
     setModal({ open: true, editing: b });
   };
 
@@ -62,10 +62,10 @@ export default function Books() {
     if (avail < 0 || avail > total) { toast.show('Invalid available quantity', 'error'); return; }
     try {
       if (modal.editing) {
-        await updateBook(modal.editing.id, { name: form.name, author: form.author, category: form.category, publisher: form.publisher, rate, totalQty: total, availableQty: avail });
+        await updateBook(modal.editing.id, { bookNo: form.bookNo, name: form.name, author: form.author, category: form.category, publisher: form.publisher, rate, totalQty: total, availableQty: avail });
         toast.show('Book updated', 'success');
       } else {
-        await addBook({ name: form.name, author: form.author, category: form.category, publisher: form.publisher, rate, totalQty: total, availableQty: avail });
+        await addBook({ bookNo: form.bookNo, name: form.name, author: form.author, category: form.category, publisher: form.publisher, rate, totalQty: total, availableQty: avail } as any);
         toast.show('Book added', 'success');
       }
       setModal({ open: false });
@@ -98,6 +98,7 @@ export default function Books() {
       };
       let imported = 0;
       for (const r of rows) {
+        const bookNo = String(norm(r, ['book no', 'book number', 'accession no', 'accession number', 'book_no'])).trim();
         const name = String(norm(r, ['book title', 'title', 'book name', 'name', 'book', 'പുസ്തകം'])).trim();
         if (!name) continue;
         const author = String(norm(r, ['author', 'രചയിതാവ്'])).trim();
@@ -112,7 +113,7 @@ export default function Books() {
           try { await addCategory(category); } catch {}
         }
         try {
-          await addBook({ name, author, category, publisher, rate, totalQty: total, availableQty: avail });
+          await addBook({ bookNo, name, author, category, publisher, rate, totalQty: total, availableQty: avail } as any);
           imported++;
         } catch (err) { console.error(err); }
       }
@@ -152,9 +153,10 @@ export default function Books() {
 
       <Card>
         {paged.length === 0 ? <EmptyState text="No books found" /> : (
-          <Table headers={['Name', 'Author', 'Category', 'Rate', 'Total', 'Available', 'Actions']}>
+          <Table headers={['Book No', 'Name', 'Author', 'Category', 'Rate', 'Total', 'Available', 'Actions']}>
             {paged.map((b) => (
               <tr key={b.id}>
+                <td className="px-4 py-3">{b.bookNo || '—'}</td>
                 <td className="px-4 py-3 font-medium">{b.name}</td>
                 <td className="px-4 py-3">{b.author}</td>
                 <td className="px-4 py-3">{b.category}</td>
@@ -178,6 +180,7 @@ export default function Books() {
       <Modal open={modal.open} onClose={() => setModal({ open: false })} title={modal.editing ? 'Edit Book' : 'Add Book'}
         footer={<><Button variant="secondary" onClick={() => setModal({ open: false })}>Cancel</Button><Button onClick={submit as any}>Save</Button></>}>
         <form onSubmit={submit} className="space-y-3">
+          <div><label className="text-sm font-medium">Book No</label><Input value={form.bookNo} onChange={(e) => setForm({ ...form, bookNo: e.target.value })} /></div>
           <div><label className="text-sm font-medium">Book Name</label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
           <div><label className="text-sm font-medium">Author</label><Input value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} required /></div>
           <div><label className="text-sm font-medium">Category</label>
@@ -195,7 +198,8 @@ export default function Books() {
       <Modal open={!!view} onClose={() => setView(null)} title="Book Details">
         {view && (
           <div className="space-y-2 text-sm">
-            <div><span className="font-medium">Name:</span> {view.name}</div>
+            <div><span className="font-medium">Book No:</span> {view.bookNo || '—'}</div>
+          <div><span className="font-medium">Name:</span> {view.name}</div>
             <div><span className="font-medium">Author:</span> {view.author}</div>
             <div><span className="font-medium">Category:</span> {view.category}</div>
             <div><span className="font-medium">Publisher:</span> {view.publisher}</div>

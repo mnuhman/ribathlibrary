@@ -252,7 +252,7 @@ export async function addBook(data: Omit<Book, 'id' | 'createdAt' | 'updatedAt' 
   const s = demoState();
   if (data.rate < 0 || data.totalQty < 0) throw new Error('Invalid values');
   const now = new Date().toISOString();
-  const b: Book = { id: uid('bk'), name: data.name, author: data.author, category: data.category, publisher: data.publisher, rate: data.rate, totalQty: data.totalQty, availableQty: payload.availableQty ?? data.totalQty, createdAt: now, updatedAt: now };
+  const b: Book = { id: uid('bk'), bookNo: (data as any).bookNo || '', name: data.name, author: data.author, category: data.category, publisher: data.publisher, rate: data.rate, totalQty: data.totalQty, availableQty: payload.availableQty ?? data.totalQty, createdAt: now, updatedAt: now };
   s.books.push(b);
   logActivity(s, 'Book added', `${b.name}`, cfg.user?.username || 'system');
   saveState(s);

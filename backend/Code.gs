@@ -4,7 +4,7 @@
 const SHEETS = {
   Users: ['id','username','passwordHash','role','name','createdAt'],
   Students: ['id','name','batch','edId','createdAt','updatedAt'],
-  Books: ['id','name','author','category','publisher','rate','totalQty','availableQty','createdAt','updatedAt'],
+  Books: ['id','bookNo','name','author','category','publisher','rate','totalQty','availableQty','createdAt','updatedAt'],
   Categories: ['id','name'],
   Transactions: ['id','studentId','bookId','issueDate','dueDate','returnDate','status','fine','createdAt'],
   Fines: ['id','transactionId','studentId','amount','paid','createdAt','paidAt'],
@@ -47,6 +47,15 @@ function ensureSheets(ss) {
   const csh = ss.getSheetByName('Categories');
   if (csh.getLastRow() < 2) {
     ['Fiction','Non-Fiction','Science','History','Computer Science'].forEach(function(n) { csh.appendRow([uid('cat'), n]); });
+  }
+  // migrate Books sheet to add bookNo column if missing
+  const bsh = ss.getSheetByName('Books');
+  const bheaders = bsh.getRange(1,1,1,bsh.getLastColumn()).getValues()[0].map(String);
+  if (bheaders.indexOf('bookNo') === -1) {
+    const idx = bheaders.indexOf('name');
+    const col = idx >= 0 ? idx + 1 : 2; // 1-based column of 'name'
+    bsh.insertColumnBefore(col);
+    bsh.getRange(1, col).setValue('bookNo');
   }
   // migrate paid fines
   const fpsh = ss.getSheetByName('FinePayments');
@@ -314,7 +323,7 @@ function actionAddBook(b, ss) {
   const avail = b.availableQty === undefined ? total : Number(b.availableQty);
   if (isNaN(avail) || avail < 0 || avail > total) throw new Error('Invalid available quantity');
   const now = new Date().toISOString();
-  const obj = { id: uid('bk'), name: b.name, author: b.author || '', category: b.category || '', publisher: b.publisher || '', rate: rate, totalQty: total, availableQty: avail, createdAt: now, updatedAt: now };
+  const obj = { id: uid('bk'), bookNo: b.bookNo || '', name: b.name, author: b.author || '', category: b.category || '', publisher: b.publisher || '', rate: rate, totalQty: total, availableQty: avail, createdAt: now, updatedAt: now };
   appendObject('Books', obj, ss);
   logActivity('Book added', obj.name, 'system', ss);
   return obj;
@@ -325,7 +334,7 @@ function actionUpdateBook(id, b, ss) {
   const borrowed = Number(cur.totalQty) - Number(cur.availableQty);
   if (b.totalQty !== undefined && Number(b.totalQty) < borrowed) throw new Error('Total cannot be less than borrowed count');
   const patch = {};
-  ['name','author','category','publisher'].forEach(function(k){ if (b[k] !== undefined) patch[k] = b[k]; });
+  ['bookNo','name','author','category','publisher'].forEach(function(k){ if (b[k] !== undefined) patch[k] = b[k]; });
   if (b.rate !== undefined) patch.rate = Number(b.rate);
   if (b.totalQty !== undefined) patch.totalQty = Number(b.totalQty);
   if (b.availableQty !== undefined) {

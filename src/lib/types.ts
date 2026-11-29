@@ -18,6 +18,7 @@ export interface Student {
 
 export interface Book {
   id: string;
+  bookNo: string;
   name: string;
   author: string;
   category: string;
