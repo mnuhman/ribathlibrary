@@ -6,7 +6,7 @@ import { Card, Button, Input, Modal, Table, Badge, Spinner, EmptyState, Paginati
 import { useToast } from '../context/ToastContext';
 import { Plus, Search, Pencil, Trash2, Eye } from 'lucide-react';
 
-const PAGE = 8;
+const PAGE = 100;
 
 export default function Students() {
   const [students, setStudents] = useState<Student[]>([]);
