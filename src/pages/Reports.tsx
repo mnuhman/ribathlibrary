@@ -37,7 +37,16 @@ export default function Reports() {
     downloadCSV('students.csv', rows);
   };
   const exportBooks = () => {
-    const rows = books.map((b) => ({ 'Book No': b.bookNo, Name: b.name, Author: b.author, Category: b.category, Publisher: b.publisher, Rate: b.rate, Total: b.totalQty, Available: b.availableQty }));
+    const sorted = [...books].sort((a, b) => {
+      const ka = String(a.bookNo || '').trim().match(/^([A-Z]+)(\d+)$/);
+      const kb = String(b.bookNo || '').trim().match(/^([A-Z]+)(\d+)$/);
+      if (!ka && !kb) return 0;
+      if (!ka) return 1;
+      if (!kb) return -1;
+      if (ka[1] !== kb[1]) return ka[1].localeCompare(kb[1]);
+      return parseInt(ka[2], 10) - parseInt(kb[2], 10);
+    });
+    const rows = sorted.map((b) => ({ 'Book No': b.bookNo, Name: b.name, Author: b.author, Category: b.category, Publisher: b.publisher, Rate: b.rate, Total: b.totalQty, Available: b.availableQty }));
     downloadCSV('books.csv', rows);
   };
   const exportTxns = () => {
@@ -102,7 +111,15 @@ export default function Reports() {
         )}
         {report === 'books' && (
           <Table headers={['Book No', 'Name', 'Author', 'Category', 'Rate', 'Total', 'Available']}>
-            {books.map((b) => <tr key={b.id}><td className="px-4 py-3">{b.bookNo || '—'}</td><td className="px-4 py-3">{b.name}</td><td className="px-4 py-3">{b.author}</td><td className="px-4 py-3">{b.category}</td><td className="px-4 py-3">{formatCurrency(b.rate)}</td><td className="px-4 py-3">{b.totalQty}</td><td className="px-4 py-3">{b.availableQty}</td></tr>)}
+            {[...books].sort((a, b) => {
+              const ka = String(a.bookNo || '').trim().match(/^([A-Z]+)(\d+)$/);
+              const kb = String(b.bookNo || '').trim().match(/^([A-Z]+)(\d+)$/);
+              if (!ka && !kb) return 0;
+              if (!ka) return 1;
+              if (!kb) return -1;
+              if (ka[1] !== kb[1]) return ka[1].localeCompare(kb[1]);
+              return parseInt(ka[2], 10) - parseInt(kb[2], 10);
+            }).map((b) => <tr key={b.id}><td className="px-4 py-3">{b.bookNo || '—'}</td><td className="px-4 py-3">{b.name}</td><td className="px-4 py-3">{b.author}</td><td className="px-4 py-3">{b.category}</td><td className="px-4 py-3">{formatCurrency(b.rate)}</td><td className="px-4 py-3">{b.totalQty}</td><td className="px-4 py-3">{b.availableQty}</td></tr>)}
           </Table>
         )}
         {report === 'txns' && (

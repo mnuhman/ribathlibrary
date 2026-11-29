@@ -34,6 +34,20 @@ export default function Books() {
   };
   useEffect(() => { load(); }, []);
 
+  const bookNoKey = (bn: string) => {
+    const m = String(bn || '').trim().match(/^([A-Z]+)(\d+)$/);
+    if (!m) return null;
+    return { prefix: m[1], num: parseInt(m[2], 10) };
+  };
+  const compareBookNo = (a: Book, b: Book) => {
+    const ka = bookNoKey(a.bookNo);
+    const kb = bookNoKey(b.bookNo);
+    if (!ka && !kb) return 0;
+    if (!ka) return 1;
+    if (!kb) return -1;
+    if (ka.prefix !== kb.prefix) return ka.prefix.localeCompare(kb.prefix);
+    return ka.num - kb.num;
+  };
   const filtered = books.filter((b) => {
     if (q && !`${b.name} ${b.author} ${b.publisher}`.toLowerCase().includes(q.toLowerCase())) return false;
     if (catFilter && b.category !== catFilter) return false;
@@ -41,7 +55,8 @@ export default function Books() {
     if (availFilter === 'unavailable' && b.availableQty > 0) return false;
     return true;
   });
-  const paged = filtered.slice((page - 1) * PAGE, page * PAGE);
+  const sorted = [...filtered].sort(compareBookNo);
+  const paged = sorted.slice((page - 1) * PAGE, page * PAGE);
 
   const openAdd = () => {
     setForm({ bookNo: '', name: '', author: '', category: cats[0]?.name || '', publisher: '', rate: '', totalQty: '', availableQty: '' });
