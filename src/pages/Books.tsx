@@ -57,15 +57,20 @@ export default function Books() {
     const rate = Number(form.rate);
     const total = Number(form.totalQty);
     const avail = form.availableQty === '' ? total : Number(form.availableQty);
+    const bookNo = form.bookNo.trim();
+    if (bookNo && !/^[A-Z]+0*[1-9][0-9]*$/.test(bookNo)) {
+      toast.show('Invalid Book No format (e.g. A001, AA001)', 'error');
+      return;
+    }
     if (isNaN(rate) || rate < 0) { toast.show('Invalid price', 'error'); return; }
     if (isNaN(total) || total < 0) { toast.show('Invalid quantity', 'error'); return; }
     if (avail < 0 || avail > total) { toast.show('Invalid available quantity', 'error'); return; }
     try {
       if (modal.editing) {
-        await updateBook(modal.editing.id, { bookNo: form.bookNo, name: form.name, author: form.author, category: form.category, publisher: form.publisher, rate, totalQty: total, availableQty: avail });
+        await updateBook(modal.editing.id, { bookNo, name: form.name, author: form.author, category: form.category, publisher: form.publisher, rate, totalQty: total, availableQty: avail });
         toast.show('Book updated', 'success');
       } else {
-        await addBook({ bookNo: form.bookNo, name: form.name, author: form.author, category: form.category, publisher: form.publisher, rate, totalQty: total, availableQty: avail } as any);
+        await addBook({ bookNo, name: form.name, author: form.author, category: form.category, publisher: form.publisher, rate, totalQty: total, availableQty: avail } as any);
         toast.show('Book added', 'success');
       }
       setModal({ open: false });

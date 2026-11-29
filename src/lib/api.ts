@@ -250,6 +250,9 @@ export async function addBook(data: Omit<Book, 'id' | 'createdAt' | 'updatedAt' 
     return d.book;
   }
   const s = demoState();
+  const bn = String((data as any).bookNo || '').trim();
+  if (bn && !/^[A-Z]+0*[1-9][0-9]*$/.test(bn)) throw new Error('Invalid Book No format');
+  if (bn && s.books.some((b) => String(b.bookNo || '').trim() === bn)) throw new Error('Book No already exists');
   if (data.rate < 0 || data.totalQty < 0) throw new Error('Invalid values');
   const now = new Date().toISOString();
   const b: Book = { id: uid('bk'), bookNo: (data as any).bookNo || '', name: data.name, author: data.author, category: data.category, publisher: data.publisher, rate: data.rate, totalQty: data.totalQty, availableQty: payload.availableQty ?? data.totalQty, createdAt: now, updatedAt: now };

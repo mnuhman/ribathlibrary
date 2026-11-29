@@ -316,6 +316,12 @@ function actionDeleteStudent(id, ss) {
 function actionListBooks(ss) { return sheetToObjects('Books', ss); }
 function actionAddBook(b, ss) {
   if (!b || !b.name) throw new Error('Missing fields');
+  const bookNo = String(b.bookNo || '').trim();
+  if (bookNo) {
+    if (!/^[A-Z]+0*[1-9][0-9]*$/.test(bookNo)) throw new Error('Invalid Book No format');
+    const books = sheetToObjects('Books', ss);
+    if (books.some(function(x){ return String(x.bookNo || '').trim() === bookNo; })) throw new Error('Book No already exists');
+  }
   const rate = Number(b.rate);
   const total = Number(b.totalQty);
   if (isNaN(rate) || rate < 0) throw new Error('Invalid price');
@@ -323,7 +329,7 @@ function actionAddBook(b, ss) {
   const avail = b.availableQty === undefined ? total : Number(b.availableQty);
   if (isNaN(avail) || avail < 0 || avail > total) throw new Error('Invalid available quantity');
   const now = new Date().toISOString();
-  const obj = { id: uid('bk'), bookNo: b.bookNo || '', name: b.name, author: b.author || '', category: b.category || '', publisher: b.publisher || '', rate: rate, totalQty: total, availableQty: avail, createdAt: now, updatedAt: now };
+  const obj = { id: uid('bk'), bookNo: bookNo, name: b.name, author: b.author || '', category: b.category || '', publisher: b.publisher || '', rate: rate, totalQty: total, availableQty: avail, createdAt: now, updatedAt: now };
   appendObject('Books', obj, ss);
   logActivity('Book added', obj.name, 'system', ss);
   return obj;
@@ -331,10 +337,16 @@ function actionAddBook(b, ss) {
 function actionUpdateBook(id, b, ss) {
   const cur = sheetToObjects('Books', ss).find(function(x){ return String(x.id) === String(id); });
   if (!cur) throw new Error('Not found');
+  if (b.bookNo !== undefined) {
+    const bn = String(b.bookNo || '').trim();
+    if (bn && !/^[A-Z]+0*[1-9][0-9]*$/.test(bn)) throw new Error('Invalid Book No format');
+    const books = sheetToObjects('Books', ss);
+    if (bn && books.some(function(x){ return String(x.id) !== String(id) && String(x.bookNo || '').trim() === bn; })) throw new Error('Book No already exists');
+  }
   const borrowed = Number(cur.totalQty) - Number(cur.availableQty);
   if (b.totalQty !== undefined && Number(b.totalQty) < borrowed) throw new Error('Total cannot be less than borrowed count');
   const patch = {};
-  ['bookNo','name','author','category','publisher'].forEach(function(k){ if (b[k] !== undefined) patch[k] = b[k]; });
+  ['bookNo','name','author','category','publisher'].forEach(function(k){ if (b[k] !== undefined) patch[k] = (k === 'bookNo') ? String(b[k]).trim() : b[k]; });
   if (b.rate !== undefined) patch.rate = Number(b.rate);
   if (b.totalQty !== undefined) patch.totalQty = Number(b.totalQty);
   if (b.availableQty !== undefined) {
