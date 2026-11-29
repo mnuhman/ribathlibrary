@@ -32,7 +32,18 @@ export default function Students() {
 
   const filtered = students.filter((s) =>
     `${s.name} ${s.batch} ${s.edId}`.toLowerCase().includes(q.toLowerCase()));
-  const paged = filtered.slice((page - 1) * PAGE, page * PAGE);
+  const sorted = [...filtered].sort((a, b) => {
+    const na = parseInt(String(a.edId).trim(), 10);
+    const nb = parseInt(String(b.edId).trim(), 10);
+    const aNum = isNaN(na) ? null : na;
+    const bNum = isNaN(nb) ? null : nb;
+    if (aNum === null && bNum === null) return String(a.edId).localeCompare(String(b.edId));
+    if (aNum === null) return 1;
+    if (bNum === null) return -1;
+    if (aNum !== bNum) return aNum - bNum;
+    return String(a.edId).localeCompare(String(b.edId));
+  });
+  const paged = sorted.slice((page - 1) * PAGE, page * PAGE);
 
   const borrowedCount = (id: string) => txns.filter((t) => t.studentId === id && t.status !== 'returned').length;
   const pendingFine = (id: string) => fines.filter((f) => f.studentId === id && !f.paid).reduce((a, f) => a + f.amount, 0);
@@ -42,6 +53,12 @@ export default function Students() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const edId = form.edId.trim();
+    if (!/^[0-9]+$/.test(edId) || Number(edId) <= 0) {
+      toast.show('Student ID must be a positive number', 'error');
+      return;
+    }
+    form.edId = edId;
     try {
       if (modal.editing) {
         await updateStudent(modal.editing.id, form);

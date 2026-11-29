@@ -190,9 +190,12 @@ export async function addStudent(data: Omit<Student, 'id' | 'createdAt' | 'updat
     const d = await remoteCall('addStudent', { student: data });
     return d.student;
   }
-  if (!data.name || !data.edId) throw new Error('Name and ED ID required');
+  if (!data.name || !data.edId) throw new Error('Name and Student ID required');
+  const edId = String(data.edId).trim();
+  if (!/^[0-9]+$/.test(edId) || Number(edId) <= 0) throw new Error('Student ID must be a positive number');
   const s = demoState();
-  if (s.students.some((x) => x.edId === data.edId)) throw new Error('ED ID already exists');
+  if (s.students.some((x) => String(x.edId).trim() === edId)) throw new Error('Student ID already exists');
+  data.edId = edId;
   const now = new Date().toISOString();
   const st: Student = { id: uid('stu'), ...data, createdAt: now, updatedAt: now };
   s.students.push(st);
@@ -210,7 +213,12 @@ export async function updateStudent(id: string, data: Partial<Student>): Promise
   const s = demoState();
   const st = s.students.find((x) => x.id === id);
   if (!st) throw new Error('Not found');
-  if (data.edId && data.edId !== st.edId && s.students.some((x) => x.edId === data.edId)) throw new Error('ED ID already exists');
+  if (data.edId) {
+    const edId = String(data.edId).trim();
+    if (!/^[0-9]+$/.test(edId) || Number(edId) <= 0) throw new Error('Student ID must be a positive number');
+    if (edId !== st.edId && s.students.some((x) => String(x.edId).trim() === edId)) throw new Error('Student ID already exists');
+    data.edId = edId;
+  }
   Object.assign(st, data, { updatedAt: new Date().toISOString() });
   logActivity(s, 'Student updated', st.name, cfg.user?.username || 'system');
   saveState(s);

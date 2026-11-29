@@ -280,9 +280,12 @@ function actionDeleteCategory(id, ss) {
 }
 function actionListStudents(ss) { return sheetToObjects('Students', ss); }
 function actionAddStudent(st, ss) {
-  if (!st || !st.name || !st.edId) throw new Error('Name and ED ID required');
+  if (!st || !st.name || !st.edId) throw new Error('Name and Student ID required');
+  const edId = String(st.edId).trim();
+  if (!/^[0-9]+$/.test(edId) || Number(edId) <= 0) throw new Error('Student ID must be a positive number');
   const students = sheetToObjects('Students', ss);
-  if (students.some(function(x){ return String(x.edId) === String(st.edId); })) throw new Error('ED ID already exists');
+  if (students.some(function(x){ return String(x.edId).trim() === edId; })) throw new Error('Student ID already exists');
+  st.edId = edId;
   const now = new Date().toISOString();
   const obj = { id: uid('stu'), name: st.name, batch: st.batch || '', edId: st.edId, createdAt: now, updatedAt: now };
   appendObject('Students', obj, ss);
@@ -294,8 +297,11 @@ function actionUpdateStudent(id, st, ss) {
   const found = findRowById(sh, id);
   if (!found) throw new Error('Not found');
   if (st.edId) {
+    const edId = String(st.edId).trim();
+    if (!/^[0-9]+$/.test(edId) || Number(edId) <= 0) throw new Error('Student ID must be a positive number');
     const students = sheetToObjects('Students', ss);
-    if (students.some(function(x){ return String(x.edId) === String(st.edId) && String(x.id) !== String(id); })) throw new Error('ED ID already exists');
+    if (students.some(function(x){ return String(x.edId).trim() === edId && String(x.id) !== String(id); })) throw new Error('Student ID already exists');
+    st.edId = edId;
   }
   const patch = {};
   ['name','batch','edId'].forEach(function(k){ if (st[k] !== undefined) patch[k] = st[k]; });

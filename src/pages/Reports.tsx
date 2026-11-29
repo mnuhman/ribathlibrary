@@ -106,7 +106,14 @@ export default function Reports() {
       <Card>
         {report === 'students' && (
           <Table headers={['Name', 'Batch', 'ED ID']}>
-            {students.map((s) => <tr key={s.id}><td className="px-4 py-3">{s.name}</td><td className="px-4 py-3">{s.batch}</td><td className="px-4 py-3">{s.edId}</td></tr>)}
+            {[...students].sort((a, b) => {
+              const na = parseInt(String(a.edId).trim(), 10);
+              const nb = parseInt(String(b.edId).trim(), 10);
+              if (isNaN(na) && isNaN(nb)) return String(a.edId).localeCompare(String(b.edId));
+              if (isNaN(na)) return 1;
+              if (isNaN(nb)) return -1;
+              return na - nb;
+            }).map((s) => <tr key={s.id}><td className="px-4 py-3">{s.name}</td><td className="px-4 py-3">{s.batch}</td><td className="px-4 py-3">{s.edId}</td></tr>)}
           </Table>
         )}
         {report === 'books' && (
