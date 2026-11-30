@@ -18,6 +18,7 @@ export default function Circulation() {
   const [returnDate, setReturnDate] = useState(todayISO());
   const [form, setForm] = useState({ studentId: '', bookId: '', issueDate: todayISO(), dueDate: '' });
   const [studentQ, setStudentQ] = useState('');
+  const [bookQ, setBookQ] = useState('');
   const toast = useToast();
 
   const load = async () => {
@@ -37,6 +38,7 @@ export default function Circulation() {
   const openIssue = () => {
     setForm({ studentId: '', bookId: '', issueDate: todayISO(), dueDate: addDays(todayISO(), settings?.defaultBorrowDays || 14) });
     setStudentQ('');
+    setBookQ('');
     setIssueModal(true);
   };
 
@@ -135,10 +137,14 @@ export default function Circulation() {
             </Select>
           </div>
           <div>
-            <label className="text-sm font-medium">Book</label>
-            <Select value={form.bookId} onChange={(e) => setForm({ ...form, bookId: e.target.value })}>
+            <label className="text-sm font-medium">Find Book</label>
+            <div className="relative">
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <Input className="pl-9" placeholder="Search by name, author, or Book No" value={bookQ} onChange={(e) => setBookQ(e.target.value)} />
+            </div>
+            <Select className="mt-2" value={form.bookId} onChange={(e) => setForm({ ...form, bookId: e.target.value })}>
               <option value="">Select book</option>
-              {books.filter((b) => b.availableQty > 0).map((b) => <option key={b.id} value={b.id}>{b.name} (avail {b.availableQty})</option>)}
+              {books.filter((b) => b.availableQty > 0 && (bookQ ? `${b.name} ${b.author} ${b.bookNo}`.toLowerCase().includes(bookQ.toLowerCase()) : true)).map((b) => <option key={b.id} value={b.id}>{b.bookNo ? b.bookNo + ' - ' : ''}{b.name} (avail {b.availableQty})</option>)}
             </Select>
           </div>
           <div><label className="text-sm font-medium">Issue Date</label><Input type="date" value={form.issueDate} onChange={(e) => setForm({ ...form, issueDate: e.target.value, dueDate: addDays(e.target.value, settings?.defaultBorrowDays || 14) })} /></div>
